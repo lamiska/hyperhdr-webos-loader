@@ -144,6 +144,7 @@ jobs:
             -DENABLE_CEC=OFF \
             -DENABLE_PROTOBUF=OFF \
             -DENABLE_FRAMEBUFFER=OFF \
+            -DENABLE_HID=ON \
             -DENABLE_POWER_MANAGEMENT=OFF
           make
           popd
