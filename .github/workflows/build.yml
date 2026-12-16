@@ -86,6 +86,30 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Fix LED device startup race
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("sources/led-drivers/LedDeviceWrapper.cpp")
+          lines = p.read_text().splitlines(keepends=True)
+
+          starts = [i for i, l in enumerate(lines)
+                    if l.strip() == "thread->start();"]
+          assert len(starts) == 1
+
+          start_line = lines.pop(starts[0])
+
+          waits = [i for i, l in enumerate(lines)
+                   if l.strip() == "threadReadyPromisePtr->get_future().get();"]
+          assert len(waits) == 1
+
+          lines.insert(waits[0], start_line)
+          p.write_text("".join(lines))
+          PY
+
+          git diff -- sources/led-drivers/LedDeviceWrapper.cpp
+          
       - name: Restore/Cache build directories
         uses: actions/cache@v6
         with:
